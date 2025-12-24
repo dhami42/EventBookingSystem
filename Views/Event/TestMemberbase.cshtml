@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "Test Memberbase Integration";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Test Memberbase Integration</h1>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>API Integration Test</h5>
+                </div>
+                <div class="card-body">
+                    <p>Use the buttons below to test the Memberbase API integration:</p>
+                    
+                    <div class="mb-3">
+                        <button id="syncEventsBtn" class="btn btn-primary">
+                            <i class="fas fa-sync"></i> Sync Events from Memberbase
+                        </button>
+                        <button id="getSyncStatusBtn" class="btn btn-info ms-2">
+                            <i class="fas fa-info-circle"></i> Get Sync Status
+                        </button>
+                    </div>
+                    
+                    <div id="results" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('syncEventsBtn').addEventListener('click', async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/MemberbaseSync/sync-events', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('results').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6>Sync Successful!</h6>
+                            <p><strong>Message:</strong> ${result.message}</p>
+                            <p><strong>New Events Added:</strong> ${result.newEventsAdded}</p>
+                            <p><strong>Total Memberbase Events:</strong> ${result.totalMemberbaseEvents}</p>
+                            <p><strong>Existing Events:</strong> ${result.existingEvents}</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('results').innerHTML = `
+                        <div class="alert alert-danger">
+                            <h6>Sync Failed</h6>
+                            <p><strong>Error:</strong> ${result.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="alert alert-danger">
+                        <h6>Network Error</h6>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+        
+        document.getElementById('getSyncStatusBtn').addEventListener('click', async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/MemberbaseSync/sync-status');
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('results').innerHTML = `
+                        <div class="alert alert-info">
+                            <h6>Sync Status</h6>
+                            <p><strong>Total Local Events:</strong> ${result.totalLocalEvents}</p>
+                            <p><strong>Upcoming Events:</strong> ${result.upcomingEvents}</p>
+                            <p><strong>Total Bookings:</strong> ${result.totalBookings}</p>
+                            <p><strong>Last Check:</strong> ${new Date(result.lastSyncTime).toLocaleString()}</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('results').innerHTML = `
+                        <div class="alert alert-danger">
+                            <h6>Status Check Failed</h6>
+                            <p><strong>Error:</strong> ${result.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="alert alert-danger">
+                        <h6>Network Error</h6>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+}

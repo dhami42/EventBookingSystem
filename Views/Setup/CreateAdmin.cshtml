@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Admin Setup";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0"><i class="fas fa-user-shield"></i> Admin User Setup</h3>
+                </div>
+                <div class="card-body">
+                    <div id="result" class="alert" style="display: none;"></div>
+                    
+                    <p>Click the button below to create the admin user:</p>
+                    <ul>
+                        <li><strong>Email:</strong> Admin01@@mailinator.com</li>
+                        <li><strong>Password:</strong> Admin101@@</li>
+                    </ul>
+                    
+                    <button id="createAdminBtn" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-plus-circle"></i> Create Admin User
+                    </button>
+                    
+                    <div id="loginSection" style="display: none;" class="mt-4">
+                        <hr>
+                        <h5>Next Steps:</h5>
+                        <ol>
+                            <li>Admin user has been created successfully</li>
+                            <li>Click the login button below</li>
+                            <li>Use the credentials shown above</li>
+                            <li>After login, you'll see "Admin Dashboard" in the navigation</li>
+                        </ol>
+                        <a href="/Account/Login" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-sign-in-alt"></i> Go to Login Page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('createAdminBtn').addEventListener('click', function() {
+    const btn = this;
+    const result = document.getElementById('result');
+    const loginSection = document.getElementById('loginSection');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Admin User...';
+    
+    fetch('/Setup/CreateAdmin')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                result.className = 'alert alert-success';
+                result.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+                result.style.display = 'block';
+                loginSection.style.display = 'block';
+                btn.style.display = 'none';
+            } else {
+                result.className = 'alert alert-danger';
+                result.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.message;
+                result.style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plus-circle"></i> Create Admin User';
+            }
+        })
+        .catch(error => {
+            result.className = 'alert alert-danger';
+            result.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + error.message;
+            result.style.display = 'block';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-plus-circle"></i> Create Admin User';
+        });
+});
+</script>

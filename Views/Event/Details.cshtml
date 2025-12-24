@@ -1,0 +1,134 @@
+@model EventBookingSystem.Models.ViewModels.EventDetailViewModel
+@{
+    ViewData["Title"] = Model.Event.Title;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="card-title">@Model.Event.Title</h1>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Date & Time</h6>
+                            <p><i class="fas fa-calendar"></i> @Model.Event.EventDateTime.ToString("dddd, MMMM dd, yyyy 'at' h:mm tt")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Location</h6>
+                            <p><i class="fas fa-map-marker-alt"></i> @Model.Event.Location</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Capacity</h6>
+                            <p><i class="fas fa-users"></i> @Model.Event.Capacity people</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Available Spots</h6>
+                            <p>
+                                <i class="fas fa-ticket-alt"></i> 
+                                <span class="@(Model.AvailableSpots > 0 ? "text-success" : "text-danger")">
+                                    @Model.AvailableSpots spots remaining
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="text-muted">Event Description</h6>
+                        <div class="event-summary">
+                            @Html.Raw(Model.Event.Summary)
+                        </div>
+                    </div>
+                    
+                    @if (Model.BookingsCount > 0)
+                    {
+                        <div class="mb-4">
+                            <small class="text-muted">@Model.BookingsCount people have already booked this event</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Book This Event</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.CanBook && Model.IsUserAuthenticated)
+                    {
+                        <p class="text-success mb-3">
+                            <i class="fas fa-check-circle"></i> This event is available for booking
+                        </p>
+                        <a href="@Url.Action("Book", "Bookings", new { id = Model.Event.Id })" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-calendar-plus"></i> Book Now
+                        </a>
+                    }
+                    else if (!Model.IsUserAuthenticated)
+                    {
+                        <p class="text-info mb-3">
+                            <i class="fas fa-info-circle"></i> Please log in to book this event
+                        </p>
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-sign-in-alt"></i> Log In to Book
+                        </a>
+                        <div class="mt-2 text-center">
+                            <small>
+                                Don't have an account? 
+                                <a href="@Url.Action("Register", "Account")">Register here</a>
+                            </small>
+                        </div>
+                    }
+                    else if (Model.Event.EventDateTime <= DateTime.Now)
+                    {
+                        <p class="text-danger mb-3">
+                            <i class="fas fa-exclamation-triangle"></i> This event has already passed
+                        </p>
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            Event Ended
+                        </button>
+                    }
+                    else if (Model.AvailableSpots <= 0)
+                    {
+                        <p class="text-danger mb-3">
+                            <i class="fas fa-exclamation-triangle"></i> This event is fully booked
+                        </p>
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            Fully Booked
+                        </button>
+                    }
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Event created on @Model.Event.CreatedAt.ToString("MMM dd, yyyy")
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("Index")" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Events
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .event-summary {
+        line-height: 1.6;
+    }
+    .event-summary p {
+        margin-bottom: 1rem;
+    }
+</style>

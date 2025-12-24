@@ -1,0 +1,83 @@
+@model EventBookingSystem.Controllers.EditEventViewModel
+@{
+    ViewData["Title"] = "Edit Event";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0"><i class="fas fa-edit"></i> Edit Event</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditEvent" method="post">
+                        <input asp-for="Id" type="hidden" />
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Event Title *</label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter event title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Summary" class="form-label">Event Description *</label>
+                            <textarea asp-for="Summary" class="form-control" rows="4" placeholder="Describe your event..."></textarea>
+                            <span asp-validation-for="Summary" class="text-danger"></span>
+                            <div class="form-text">You can use HTML tags for formatting.</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="EventDateTime" class="form-label">Date & Time *</label>
+                                    <input asp-for="EventDateTime" class="form-control" type="datetime-local" />
+                                    <span asp-validation-for="EventDateTime" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Capacity" class="form-label">Capacity *</label>
+                                    <input asp-for="Capacity" class="form-control" type="number" min="1" max="1000" />
+                                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label asp-for="Location" class="form-label">Location *</label>
+                            <input asp-for="Location" class="form-control" placeholder="Event venue or address" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Set minimum date to today for future events
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.querySelector('input[type="datetime-local"]');
+            if (dateInput) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                // Allow editing past events but warn about it
+                dateInput.min = now.toISOString().slice(0, 16);
+            }
+        });
+    </script>
+}

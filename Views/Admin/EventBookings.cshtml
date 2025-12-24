@@ -1,0 +1,230 @@
+@model EventBookingSystem.Models.Domain.Event
+@{
+    ViewData["Title"] = "Event Bookings";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <!-- Event Header -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="mb-0"><i class="fas fa-users"></i> Event Bookings</h3>
+                        </div>
+                        <div class="col-auto">
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4 class="text-primary">@Model.Title</h4>
+                            <p class="text-muted mb-2">@Html.Raw(Model.Summary)</p>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <p class="mb-1">
+                                        <i class="fas fa-calendar text-primary"></i> 
+                                        <strong>Date:</strong> @Model.EventDateTime.ToString("MMMM dd, yyyy")
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-clock text-primary"></i> 
+                                        <strong>Time:</strong> @Model.EventDateTime.ToString("h:mm tt")
+                                    </p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt text-primary"></i> 
+                                        <strong>Location:</strong> @Model.Location
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-users text-primary"></i> 
+                                        <strong>Capacity:</strong> @Model.Capacity
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="card bg-success text-white">
+                                            <div class="card-body py-2">
+                                                <h5 class="mb-0">@Model.Bookings.Count</h5>
+                                                <small>Bookings</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="card bg-info text-white">
+                                            <div class="card-body py-2">
+                                                <h5 class="mb-0">@Model.AvailableSpots</h5>
+                                                <small>Available</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @{
+                                    var occupancyPercentage = Model.Capacity > 0 ? (Model.Bookings.Count * 100.0 / Model.Capacity) : 0;
+                                }
+                                <div class="mt-2">
+                                    <div class="progress">
+                                        <div class="progress-bar @(occupancyPercentage > 80 ? "bg-warning" : occupancyPercentage > 95 ? "bg-danger" : "bg-success")" 
+                                             role="progressbar" 
+                                             style="width: @occupancyPercentage.ToString("F1")%"
+                                             aria-valuenow="@occupancyPercentage.ToString("F1")" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            @occupancyPercentage.ToString("F1")%
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Occupancy Rate</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings List -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="mb-0"><i class="fas fa-list"></i> Booking Details</h5>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-primary">@Model.Bookings.Count Total Bookings</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Bookings.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Booking #</th>
+                                        <th>Attendee</th>
+                                        <th>Email</th>
+                                        <th>Booking Date</th>
+                                        <th>Status</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var booking in Model.Bookings.OrderByDescending(b => b.BookedAt))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>#@booking.Id</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-user"></i> @booking.BookerName
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-envelope"></i> 
+                                                <a href="mailto:@booking.BookerEmail">@booking.BookerEmail</a>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-calendar-check"></i> 
+                                                @booking.BookedAt.ToString("MMM dd, yyyy")
+                                                <br>
+                                                <small class="text-muted">@booking.BookedAt.ToString("h:mm tt")</small>
+                                            </td>
+                                            <td>
+                                                @switch (booking.Status.ToLower())
+                                                {
+                                                    case "confirmed":
+                                                        <span class="badge bg-success">Confirmed</span>
+                                                        break;
+                                                    case "pending":
+                                                        <span class="badge bg-warning">Pending</span>
+                                                        break;
+                                                    case "cancelled":
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-secondary">@booking.Status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(booking.Note))
+                                                {
+                                                    <span class="text-muted" title="@booking.Note">
+                                                        @(booking.Note.Length > 50 ? booking.Note.Substring(0, 50) + "..." : booking.Note)
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">No notes</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Export Options -->
+                        <div class="mt-3 text-end">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary" onclick="exportBookings('csv')">
+                                    <i class="fas fa-file-csv"></i> Export CSV
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+                                    <i class="fas fa-print"></i> Print List
+                                </button>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-users-slash fa-4x text-muted mb-3"></i>
+                            <h4>No Bookings Yet</h4>
+                            <p class="text-muted">This event hasn't received any bookings yet.</p>
+                            <a href="@Url.Action("Details", "Event", new { id = Model.Id })" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View Event Page
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportBookings(format) {
+            if (format === 'csv') {
+                // Simple CSV export functionality
+                let csv = 'Booking ID,Attendee Name,Email,Booking Date,Status,Notes\n';
+                
+                @foreach (var booking in Model.Bookings)
+                {
+                    <text>
+                    csv += '@booking.Id,"@booking.BookerName","@booking.BookerEmail","@booking.BookedAt.ToString("yyyy-MM-dd HH:mm")","@booking.Status","@(booking.Note?.Replace("\"", "\"\"") ?? "")"' + '\n';
+                    </text>
+                }
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '@Model.Title.Replace(" ", "_")_bookings.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,101 @@
+@model EventBookingSystem.Models.ViewModels.EventListViewModel
+@{
+    ViewData["Title"] = "Events";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="mb-4">Upcoming Events</h1>
+            
+            <!-- Search Form -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" asp-action="Index">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="searchDate" class="form-label">Search by Date</label>
+                                <input type="date" class="form-control" id="searchDate" name="searchDate" value="@Model.SearchDate?.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="searchTerm" class="form-label">Search Events</label>
+                                <input type="text" class="form-control" id="searchTerm" name="searchTerm" value="@Model.SearchTerm" placeholder="Search by title or location..." />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">Search</button>
+                                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model.Events.Any())
+            {
+                <div class="row">
+                    @foreach (var eventItem in Model.Events)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 event-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">@eventItem.Title</h5>
+                                    <p class="card-text">
+                                        @Html.Raw(eventItem.Summary.Length > 150 ? eventItem.Summary.Substring(0, 150) + "..." : eventItem.Summary)
+                                    </p>
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i> @eventItem.EventDateTime.ToString("MMM dd, yyyy 'at' h:mm tt")
+                                        </small>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-map-marker-alt"></i> @eventItem.Location
+                                        </small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="@(eventItem.AvailableSpots > 0 ? "text-success" : "text-danger")">
+                                            <i class="fas fa-users"></i> @eventItem.AvailableSpots of @eventItem.Capacity spots available
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <a href="@Url.Action("Details", new { id = eventItem.Id })" class="btn btn-primary w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <div class="mt-4">
+                    <p class="text-muted">Showing @Model.TotalEvents event(s)</p>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <h4>No Events Found</h4>
+                    <p>There are currently no upcoming events matching your search criteria.</p>
+                    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.SearchDate.HasValue)
+                    {
+                        <a href="@Url.Action("Index")" class="btn btn-primary">View All Events</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .event-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    [data-bs-theme="dark"] .event-card:hover {
+        box-shadow: 0 4px 8px rgba(255,255,255,0.1);
+    }
+</style>
